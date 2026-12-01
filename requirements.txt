@@ -1,7 +1,8 @@
 # Sample Jukoke resolver -- as is, no support.
-# [default] adds the YouTube challenge solver (yt-dlp-ejs). You ALSO need a JavaScript runtime
-# on PATH, Deno by default (https://deno.com) -- pip cannot install that. Keep yt-dlp current:
-#   re-run run_resolver.bat / run_resolver.sh (they upgrade it), or pip install -U "yt-dlp[default]"
+# yt-dlp[default] includes the YouTube challenge solver (yt-dlp-ejs). "deno" is the JavaScript
+# runtime it needs; this package carries the official Deno binary, so nothing is installed system-wide.
+# run_resolver.bat / run_resolver.sh install all of this for you and upgrade yt-dlp at every start.
 yt-dlp[default]
+deno
 flask>=3.0
 waitress>=3.0

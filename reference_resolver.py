@@ -30,7 +30,7 @@ Search", enter http://127.0.0.1:8787 (or this machine's address) and use Test Co
     python reference_resolver.py --auto-update --update-hours 12
 
 Dependencies: yt-dlp[default] (includes the YouTube challenge solver), flask, waitress -- see
-requirements.txt -- PLUS a JavaScript runtime on PATH, Deno by default (https://deno.com).
+requirements.txt (which also installs Deno, the JavaScript runtime yt-dlp needs; a Deno/Node/Bun already on PATH is used instead).
 Current yt-dlp needs one to get playable YouTube streams; without it you get only the weaker
 fallback clients, and songs fail with 403 or "Requested format is not available" while Search
 still looks fine. Keep yt-dlp current too (re-run run_resolver.bat / run_resolver.sh, which upgrade it): it is
@@ -48,6 +48,7 @@ current. Updating software on a schedule has its own risk (a bad release can bre
 fix), which is why it is opt-in.
 """
 
+import os
 import sys
 import argparse
 import datetime
@@ -149,10 +150,27 @@ PLAYLIST_OPTS = {
 
 STALE_DAYS = 60                       # warn when yt-dlp is older than this
 JS_RUNTIMES = ("deno", "node", "bun", "qjs")   # the runtimes yt-dlp can use; Deno is the default
+
+
+def _use_bundled_deno():
+    """requirements.txt installs Deno from PyPI (package "deno") into this Python's environment. Put it on
+    PATH for this process (and so for yt-dlp) when no runtime is installed system-wide, so nobody has to
+    install Deno by hand. A Deno/Node already on PATH is left alone."""
+    if any(shutil.which(r) for r in JS_RUNTIMES):
+        return
+    try:
+        import deno
+        exe = deno.find_deno_bin()
+        os.environ["PATH"] = os.path.dirname(exe) + os.pathsep + os.environ.get("PATH", "")
+    except Exception:
+        pass
+
+
+_use_bundled_deno()
+
 SELFTEST_VIDEO = "jNQXAC9IVRw"        # "Me at the zoo": the first YouTube upload, stable for years
 FIX_HINT = ('update yt-dlp (re-run run_resolver.bat / run_resolver.sh, or pip install -U "yt-dlp[default]" in the '
-            'Python that runs this) and install Deno (https://deno.com), '
-            'then restart this resolver from a NEW terminal so the new PATH is seen')
+            'Python that runs this); Deno comes with requirements.txt, so re-running that file fixes a missing one too')
 
 _selftest = {"ran": False, "ok": None, "when": None, "detail": "not run yet", "client": None}
 _selftest_lock = threading.Lock()
