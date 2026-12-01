@@ -28,8 +28,8 @@ needs no field-mapping setup.
 Linux needs Python 3.10 or newer, which current Ubuntu, Debian and Fedora include; if it is missing, the script
 says what to install. Windows needs Windows 11 or a Windows 10 with winget (both have it).
 
-Every start also upgrades yt-dlp, which keeps songs playing as YouTube changes. To keep a long-running resolver
-current without restarting it, use `--auto-update` (below).
+Every start also upgrades yt-dlp, which keeps songs playing as YouTube changes. The start files also turn on
+`--auto-update`, which keeps a long-running resolver current without restarting it (below).
 
 Doing it by hand instead: `python3 -m venv .venv`, activate it, `pip install -r requirements.txt`, then
 `python reference_resolver.py`. Recent Ubuntu, Debian and macOS Homebrew Pythons refuse `pip install` outside a
@@ -51,15 +51,15 @@ on the `OPTIONS` line at the top of the script to use them at every start. `run_
 |---|---|
 | `9000` | Listen on another port (default 8787). |
 | `--host 0.0.0.0` | Reachable from other devices on your network. Only on a network you trust. |
-| `--auto-update` | Keep yt-dlp current while the resolver runs: checked shortly after start, then every 24 hours, and loaded in place with no restart. Off by default. |
+| `--auto-update` | Keep yt-dlp current while the resolver runs: checked shortly after start, then every 24 hours, and loaded in place with no restart. On in the start files; off if you run the script by hand. |
 | `--update-hours 12` | Hours between those checks (minimum 1). |
 | `--no-selftest` | Skip the test video played at startup. |
 | `--selftest` | Check that this computer can play a real stream, print the result and exit (0 = ok). |
 
-The scripts already upgrade yt-dlp every time they start, so `--auto-update` only matters if you leave the
-resolver running for days. It updates yt-dlp only, not Deno, and a failed update (no network, no permission) is
+The start files turn it on, and they also upgrade yt-dlp at every start. To turn it off, empty the `OPTIONS`
+line at the top of the start file. It updates yt-dlp only, not Deno, and a failed update (no network, no permission) is
 logged and retried at the next check; `/status` shows the last result. A bad yt-dlp release can break playback
-until the next fix, which is why it is off unless you ask for it.
+until the next fix; if you prefer to update only when you restart, turn it off.
 
 ## Point Jukoke at it
 

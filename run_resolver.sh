@@ -5,13 +5,13 @@
 # folder next to this script holds Python packages and Deno. Nothing is installed system-wide.
 # Needs Python 3.10 or newer, which every current Linux has.
 #
-# OPTIONS: to turn something on for every start, set it on the OPTIONS line below, for example
-#     OPTIONS="--auto-update"
+# OPTIONS: what to turn on for every start. --auto-update is on by default; to turn it off, empty the line:
+#     OPTIONS=""
 #     OPTIONS="--auto-update --update-hours 12"
 # Anything typed after the file name is added too:  sh run_resolver.sh 9000
 # List every option:  sh run_resolver.sh --help
-#   --auto-update   keep yt-dlp current while this runs (this file already upgrades it at each start)
-OPTIONS=""
+#   --auto-update   keep yt-dlp current while this runs (this file also upgrades it at each start)
+OPTIONS="--auto-update"
 cd "$(dirname "$0")" || exit 1
 
 if [ -d .venv ] && ! .venv/bin/python3 -c "import sys" >/dev/null 2>&1; then

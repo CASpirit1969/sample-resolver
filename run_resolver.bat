@@ -4,13 +4,13 @@ rem Double-click this file. The first run sets everything up by itself (a few mi
 rem it installs Python if this PC has none, then everything else into the ".venv" folder next to this file.
 rem Nothing else is installed on the PC, and nothing has to be done by hand.
 rem
-rem OPTIONS: to turn something on for every start, put it on the "set OPTIONS=" line below, for example
-rem     set OPTIONS=--auto-update
+rem OPTIONS: what to turn on for every start. --auto-update is on by default; to turn it off, empty the line:
+rem     set OPTIONS=
 rem     set OPTIONS=--auto-update --update-hours 12
 rem Anything typed after the file name is added too:  run_resolver.bat 9000
 rem List every option:  run_resolver.bat --help
-rem   --auto-update   keep yt-dlp current while this runs (this file already upgrades it at each start)
-set OPTIONS=
+rem   --auto-update   keep yt-dlp current while this runs (this file also upgrades it at each start)
+set OPTIONS=--auto-update
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" goto nov
 ".venv\Scripts\python.exe" -c "import sys" >nul 2>&1 && goto have
