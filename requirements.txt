@@ -1,4 +1,4 @@
-# Sample Jukoke resolver -- as is, no support.
+# Sample resolver -- as is, no support.
 # yt-dlp[default] includes the YouTube challenge solver (yt-dlp-ejs). "deno" is the JavaScript
 # runtime it needs; this package carries the official Deno binary, so nothing is installed system-wide.
 # run_resolver.bat / run_resolver.sh install all of this for you and upgrade yt-dlp at every start.

@@ -1,5 +1,5 @@
 @echo off
-rem Sample Jukoke resolver -- as is, no support.
+rem Sample resolver -- as is, no support.
 rem Double-click this file. The first run sets everything up by itself (a few minutes, needs internet):
 rem it installs Python if this PC has none, then everything else into the ".venv" folder next to this file.
 rem Nothing else is installed on the PC, and nothing has to be done by hand.

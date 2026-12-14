@@ -2,7 +2,7 @@
 """Direct resolver check (standalone, not part of the release tree).
 Usage:  python resolver_direct.py <youtube url or id> [--base http://127.0.0.1:8787] [--height 360]
 Asks the resolver for a stream, then fetches the first bytes of each returned URL the way
-Jukoke's preview does, and prints what the CDN says."""
+a client's preview does, and prints what the CDN says."""
 import argparse, json, sys, urllib.parse as up
 import requests
 

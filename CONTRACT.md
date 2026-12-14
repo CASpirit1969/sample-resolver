@@ -1,6 +1,6 @@
 # NICE Resolver Contract v1.1
 
-A *resolver* is a small web service that turns a search or a pasted link into playable stream URLs. A client such as Jukoke calls it over HTTP. This file describes what a resolver must answer. `reference_resolver.py` is a working implementation.
+A *resolver* is a small web service that turns a search or a pasted link into playable stream URLs. A client application calls it over HTTP. This file describes what a resolver must answer. `reference_resolver.py` is a working implementation.
 
 All requests and responses are JSON. Field names below are the contract's defaults; a client may allow remapping them, but a resolver that uses these names needs no mapping.
 

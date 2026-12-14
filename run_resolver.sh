@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sample Jukoke resolver -- as is, no support.
+# Sample resolver -- as is, no support.
 # Run:  sh run_resolver.sh      (or ./run_resolver.sh)
 # The first run sets everything up by itself (a few minutes, needs internet): a private ".venv"
 # folder next to this script holds Python packages and Deno. Nothing is installed system-wide.

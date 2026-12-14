@@ -1,15 +1,15 @@
 """
-reference_resolver.py -- sample external resolver for Jukoke (NICE Resolver Contract v1.1)
+reference_resolver.py -- sample external resolver (NICE Resolver Contract v1.1)
 
 PROVIDED AS IS, WITHOUT WARRANTY OR SUPPORT OF ANY KIND. See LICENSE and README.md.
 This is example code for people who want to see what an external resolver can do or
-write their own. It is not part of Jukoke, is not supported by the Jukoke authors, and
-may stop working at any time (the sites it talks to change often).
+write their own. It is not supported by its authors and may stop working at any time
+(the sites it talks to change often).
 
-What it does: a tiny local web server that answers three requests from Jukoke --
+What it does: a tiny local web server that answers three requests from a client --
 search, resolve (turn an id or pasted link into playable stream URLs) and playlist
 expand -- using the open-source yt-dlp library. Field names on the wire match the
-contract's defaults, so Jukoke needs no field-mapping configuration to use it.
+contract's defaults, so a client needs no field-mapping configuration to use it.
 
 You are responsible for what you use it for. Make sure your use complies with the
 terms of the sites you access and with copyright law where you live.
@@ -20,8 +20,8 @@ Usage:
     python reference_resolver.py --host 0.0.0.0     # reachable from other devices on your
                                                     # network (only do this on a network you trust)
 
-Then in Jukoke: Setup > Song Source > Resolver, tick "Use an external resolver for Net
-Search", enter http://127.0.0.1:8787 (or this machine's address) and use Test Connection.
+Then enter http://127.0.0.1:8787 (or this machine's address) as the resolver address in your
+client, and use its connection test if it has one.
 
     python reference_resolver.py --selftest         # check this machine can really play a YouTube
                                                     # stream, print the result and exit (0 = ok)
@@ -74,15 +74,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 
 app = Flask(__name__)
 
-NOTICE = ("SAMPLE RESOLVER -- provided as is, with no warranty and no support. It is example code, "
-          "not part of Jukoke, and may stop working at any time. You are responsible for how you use it.")
+NOTICE = ("SAMPLE RESOLVER -- provided as is, with no warranty and no support. It is example code "
+          "and may stop working at any time. You are responsible for how you use it.")
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8787
 
 # ---------------------------------------------------------------------------
 # yt-dlp options, one set per endpoint. Standalone on purpose: nothing here imports
-# Jukoke code, so this file runs against a bare yt-dlp install.
+# any client code, so this file runs against a bare yt-dlp install.
 #
 # extract_info() is called on a fresh YoutubeDL(opts) per request rather than one shared
 # instance. yt-dlp does not document YoutubeDL as safe for concurrent extract_info() calls
@@ -197,6 +197,22 @@ def _installed_version() -> str:
         return "unknown"
 
 
+def _urllib3_percent_re(rewrap_with=None):
+    """yt-dlp's requests handler wraps urllib3's _PERCENT_RE when it loads. Loading it a second time (which is what
+    reloading yt-dlp in place does) would wrap the wrapper, and every request then fails with "'Urllib3PercentREOverride'
+    object has no attribute 'sub'". So the original regex is put back before a reload; rewrap_with (the wrapper class
+    of the modules being restored) wraps it again after a failed reload. Never raises."""
+    try:
+        import urllib3.util.url as u3
+        r = getattr(u3, "_PERCENT_RE", None)
+        while r is not None and type(r).__name__ == "Urllib3PercentREOverride":
+            r = r.re
+        if r is not None:
+            u3._PERCENT_RE = rewrap_with(r) if rewrap_with else r
+    except Exception:
+        pass
+
+
 def _reload_ytdlp() -> bool:
     """Loads the freshly installed yt-dlp (and its solver package) into this process. On any failure the old
     modules are put back and False is returned (a restart will then pick up the new version)."""
@@ -205,6 +221,7 @@ def _reload_ytdlp() -> bool:
     try:
         for k in saved:
             del sys.modules[k]
+        _urllib3_percent_re()
         importlib.invalidate_caches()
         yt_dlp = importlib.import_module("yt_dlp")
         yt_dlp.YoutubeDL            # touch the main class: fails loudly if the import is half-broken
@@ -215,6 +232,8 @@ def _reload_ytdlp() -> bool:
             del sys.modules[k]
         sys.modules.update(saved)
         yt_dlp = sys.modules["yt_dlp"]
+        old_req = saved.get("yt_dlp.networking._requests")
+        _urllib3_percent_re(getattr(old_req, "Urllib3PercentREOverride", None))
         return False
 
 
@@ -369,10 +388,10 @@ def _wait_until_ready(info: dict) -> float:
 
 
 def _resolve_checked(opts: dict, target: str, ident: str):
-    """Resolve, and make sure the answer is something Jukoke can really fetch.
+    """Resolve, and make sure the answer is something a client can really fetch.
 
     The contract carries request headers for a split answer (video_headers / audio_headers) but has none for a
-    muxed one, so Jukoke fetches a muxed stream_url with no headers at all. Some YouTube clients (TVHTML5 is the
+    muxed one, so a client fetches a muxed stream_url with no headers at all. Some YouTube clients (TVHTML5 is the
     usual one) hand out a muxed URL that the CDN refuses unless the client's own User-Agent is sent. When a muxed
     answer fails a header-less fetch, resolve again asking only for a video+audio pair, whose headers do travel.
     Returns (info, result)."""
@@ -574,7 +593,7 @@ def home():
     """Not part of the contract: what you see if you open this address in a browser."""
     return (f"<!doctype html><meta charset=utf-8><title>Sample resolver</title>"
             f"<body style='font:16px system-ui;max-width:40em;margin:2em auto;padding:0 1em'>"
-            f"<h1>Sample Jukoke resolver</h1><p><strong>{NOTICE}</strong></p>"
+            f"<h1>Sample resolver</h1><p><strong>{NOTICE}</strong></p>"
             f"<p>It is running. <a href='/status'>/status</a> shows what it found on this computer.</p></body>")
 
 
@@ -629,7 +648,7 @@ def playlist():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Sample Jukoke external resolver (as is, no support)")
+    ap = argparse.ArgumentParser(description="Sample external resolver (as is, no support)")
     ap.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT)
     ap.add_argument("--host", default=HOST,
                     help="address to bind (default 127.0.0.1 = this computer only)")

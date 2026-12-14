@@ -1,15 +1,16 @@
-# Sample resolver for Jukoke
+# Sample resolver
 
-**Provided as is, with no warranty and no support.** It is example code, not part of Jukoke.
+**Provided as is, with no warranty and no support.** It is example code.
 It may break whenever the sites it talks to change.
 
 Compatible with: NICE Resolver Contract v1.1.
 
-Jukoke has no online song source of its own. If you want Net Search, Paste URL and playlist
-import, you point Jukoke at a small program called a *resolver*. This is one working example,
+A *resolver* is a small program that turns a search or a pasted link into playable stream URLs. A client
+application that supports the NICE Resolver Contract can use one for online search, pasted links and playlist
+import. This is one working example,
 built on the open-source [yt-dlp](https://github.com/yt-dlp/yt-dlp) library, so you can see what
 a resolver does or use it as a starting point for your own. It speaks the NICE Resolver Contract
-v1.1 (`/search`, `/resolve`, `/playlist`) using the contract's default field names, so Jukoke
+v1.1 (`/search`, `/resolve`, `/playlist`) using the contract's default field names, so a client
 needs no field-mapping setup.
 
 ## Start here
@@ -23,7 +24,7 @@ needs no field-mapping setup.
    Windows if the PC has none, then puts yt-dlp, Deno and the rest in a private `.venv` folder next to the script.
    Nothing else on the computer is changed and there are no commands to type. Later starts take seconds.
 4. When the window says `Serving NICE resolver contract on http://127.0.0.1:8787` and `SELF-TEST OK`, it is ready.
-   Leave the window open while you use it, and start it **before** your party. Then [point Jukoke at it](#point-jukoke-at-it).
+   Leave the window open while you use it, and start it **before** you need it. Then [point your client at it](#point-your-client-at-it).
 
 Linux needs Python 3.10 or newer, which current Ubuntu, Debian and Fedora include; if it is missing, the script
 says what to install. Windows needs Windows 11 or a Windows 10 with winget (both have it).
@@ -61,16 +62,13 @@ line at the top of the start file. It updates yt-dlp only, not Deno, and a faile
 logged and retried at the next check; `/status` shows the last result. A bad yt-dlp release can break playback
 until the next fix; if you prefer to update only when you restart, turn it off.
 
-## Point Jukoke at it
+## Point your client at it
 
-1. In Jukoke open **Setup > Song Source > Resolver**.
-2. Tick **Use an external resolver for Net Search**. Ticking it is your consent; read the info box first.
-3. Enter the address, for example `http://127.0.0.1:8787`.
-4. Press **Test Connection**. Search should report OK. Resolve is a real test: Jukoke asks for one well-known
-   video and fetches the start of the stream from its own computer, so a green check means songs can really play.
-   (Playlist can only use a made-up address, so it just reports "responded".) A "Stream refused" result means this
-   resolver's yt-dlp is out of date (run the start file again) -- see below.
-5. To check for real, look at the resolver's window: at startup it plays a test video and logs
+1. In your client's settings, find where an external resolver is set up.
+2. Enter the address, for example `http://127.0.0.1:8787`.
+3. Use the client's connection test, if it has one. A "stream refused" or "resolve failed" result usually means
+   this resolver's yt-dlp is out of date (run the start file again) -- see below.
+4. To check for real, look at the resolver's window: at startup it plays a test video and logs
    `SELF-TEST OK` or `SELF-TEST FAILED` with the likely cause. The same information is at
    `http://127.0.0.1:8787/status` (add `?selftest=1` to run the check again now). From a terminal:
    `python reference_resolver.py --selftest` (exit code 0 = fine).
@@ -84,7 +82,7 @@ until the next fix; if you prefer to update only when you restart, turn it off.
   problems are fixed by a newer version. Then restart the resolver.
 - **No JavaScript runtime**: if the log says `JS runtime: NONE`, run the start file again (it installs Deno into
   `.venv`). If that does not help, delete the `.venv` folder and start again; it is rebuilt in a few minutes.
-- **Jukoke cannot connect**: the resolver window must still be open. On the same computer use
+- **The client cannot connect**: the resolver window must still be open. On the same computer use
   `http://127.0.0.1:8787`. From another device use `--host 0.0.0.0`, then the computer's network address
   (for example `http://192.168.1.20:8787`) and allow it through the firewall if Windows asks.
 - Do this on every device that runs a resolver, and about once a month. Songs that play on one computer and not
@@ -95,7 +93,7 @@ until the next fix; if you prefer to update only when you restart, turn it off.
 ## Your responsibility
 
 You decide what to point this at and what to play. Make sure your use complies with the terms of the
-sites you access and with the copyright laws where you live. The Jukoke authors don't vet, host or
+sites you access and with the copyright laws where you live. The authors don't vet, host or
 endorse any content you reach through a resolver.
 
 ## Writing your own
