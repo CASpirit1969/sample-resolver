@@ -34,6 +34,7 @@ echo Setting up (first run only)...
 %PYX% -m venv .venv
 if errorlevel 1 goto fail
 :have
+echo Checking for updates (this can take up to a minute)...
 ".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -U -r requirements.txt
 if errorlevel 1 (
   echo.
@@ -41,6 +42,7 @@ if errorlevel 1 (
   echo If it keeps failing, delete the ".venv" folder here and try once more.
   goto fail
 )
+echo Starting...
 ".venv\Scripts\python.exe" reference_resolver.py %OPTIONS% %*
 goto end
 :findpy

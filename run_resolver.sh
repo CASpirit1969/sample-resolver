@@ -53,10 +53,12 @@ if [ ! -x .venv/bin/python3 ]; then
 fi
 
 # Every run also upgrades yt-dlp, which YouTube changes break within weeks.
+echo "Checking for updates (this can take up to a minute)..."
 if ! .venv/bin/python3 -m pip install -q --disable-pip-version-check -U -r requirements.txt; then
   echo "Setup failed. Check that this computer is online, then run this again." >&2
   echo "If it keeps failing, delete the .venv folder here and try once more." >&2
   exit 1
 fi
+echo "Starting..."
 # $OPTIONS is deliberately not quoted: it holds several words.
 exec .venv/bin/python3 reference_resolver.py $OPTIONS "$@"
